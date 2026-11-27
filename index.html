@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Drinks</title>
+<style>
+  :root {
+    --bg: #f6f1e7; --card: #fffdf8; --ink: #1f1a14; --muted: #6b6155;
+    --line: #e2d8c6; --accent: #b4561f; --must: #b4231f; --ok: #2f6b3a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16130f; --card: #1f1b16; --ink: #f2ebdf; --muted: #a59a8a;
+      --line: #3a332a; --accent: #e08a4f; --must: #ff6b5e; --ok: #7fcf8c;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #16130f; --card: #1f1b16; --ink: #f2ebdf; --muted: #a59a8a;
+    --line: #3a332a; --accent: #e08a4f; --must: #ff6b5e; --ok: #7fcf8c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+    font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex; flex-direction: column; justify-content: center; padding: 24px 16px;
+  }
+  main {
+    width: 100%; max-width: 440px; margin: 0 auto; background: var(--card);
+    border: 1px solid var(--line); border-radius: 20px; padding: 28px 22px;
+    text-align: center;
+  }
+  h1 { margin: 0 0 4px; font-size: 1.6rem; letter-spacing: -0.01em; }
+  p.sub { margin: 0 0 22px; color: var(--muted); font-size: 0.95rem; }
+  form { display: flex; gap: 8px; }
+  input {
+    flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button {
+    font: inherit; font-weight: 600; color: #fff; background: var(--accent);
+    border: 0; border-radius: 12px; padding: 12px 18px; cursor: pointer;
+  }
+  #result { min-height: 7rem; margin-top: 26px; display: grid; place-items: center; }
+  .emoji { font-size: 3.4rem; line-height: 1; }
+  .msg { margin-top: 10px; font-size: 1.25rem; font-weight: 700; }
+  .must .msg { color: var(--must); font-size: 1.5rem; text-transform: uppercase; }
+  .can .msg { color: var(--ok); }
+  .must .emoji { animation: shake .5s ease-in-out 2; }
+  @keyframes shake {
+    0%,100% { transform: rotate(0) } 25% { transform: rotate(-14deg) } 75% { transform: rotate(14deg) }
+  }
+  @media (prefers-reduced-motion: reduce) { .must .emoji { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Who drinks?</h1>
+  <p class="sub">Everyone can drink. One person has no choice.</p>
+  <form id="f" autocomplete="off">
+    <input id="name" placeholder="Your full name" aria-label="Your full name" required>
+    <button type="submit">Check</button>
+  </form>
+  <div id="result" aria-live="polite"></div>
+</main>
+<script>
+  // Same rules as drink.py: first name within 1 edit of "mak",
+  // surname within 1 edit of "drinjakovic", any order, accents/case ignored.
+  const FIRST = "mak", LAST = "drinjakovic", FIRST_MAX = 1, LAST_MAX = 1;
+
+  function tokens(name) {
+    return name.replace(/đ/g, "dj").replace(/Đ/g, "Dj")
+      .normalize("NFKD").replace(/[̀-ͯ]/g, "")
+      .toLowerCase().replace(/[^a-z]+/g, " ").trim().split(" ").filter(Boolean);
+  }
+
+  function edits(a, b) {
+    const d = Array.from({ length: a.length + 1 }, (_, i) =>
+      Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
+    for (let i = 1; i <= a.length; i++) {
+      for (let j = 1; j <= b.length; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+          d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+    return d[a.length][b.length];
+  }
+
+  function isMak(name) {
+    const t = tokens(name);
+    if (t.length !== 2) return false;
+    return [t, [t[1], t[0]]].some(([f, l]) =>
+      edits(f, FIRST) <= FIRST_MAX && edits(l, LAST) <= LAST_MAX);
+  }
+
+  const out = document.getElementById("result");
+  document.getElementById("f").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("name").value;
+    const mak = isMak(name);
+    out.innerHTML = "";
+    const box = document.createElement("div");
+    box.className = mak ? "must" : "can";
+    box.innerHTML = `<div class="emoji">${mak ? "🍺" : "🍻"}</div><div class="msg"></div>`;
+    box.querySelector(".msg").textContent = mak
+      ? "Mak, you MUST drink!"
+      : "You can drink if you want.";
+    out.appendChild(box);
+  });
+</script>
+</body>
+</html>
