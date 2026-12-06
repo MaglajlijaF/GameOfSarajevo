@@ -1,14 +1,18 @@
-"""Everyone may drink. Mak Drinjakovic MUST drink.
+"""Everyone may drink. Mak Drinjakovic MUST drink. Harun Sudic can't.
 
-Deterministic name matching (no ML) with small-typo tolerance:
-first name within 1 edit of "mak", surname within 1 edit of "drinjakovic".
-Accepts case, diacritics (Drinjaković), extra spaces and surname-first order.
+Deterministic name matching (no ML) with small-typo tolerance per name part.
+Accepts case, diacritics (Drinjaković, Sudić), extra spaces and surname-first order.
 """
 import sys
 import unicodedata
 
-FIRST, LAST = "mak", "drinjakovic"
-FIRST_MAX, LAST_MAX = 1, 1
+# (first, max edits, last, max edits, message)
+PEOPLE = [
+    ("mak", 1, "drinjakovic", 1, "Mak, you MUST drink! 🍺"),
+    # Surname exact: 1 edit away are real other surnames (Sulić, Budić, Sadić).
+    ("harun", 1, "sudic", 0, "Harun, you can't drink, halal boy! 🧃"),
+]
+DEFAULT = "You can drink if you want. 🍻"
 
 
 def tokens(name: str) -> list:
@@ -30,20 +34,18 @@ def edits(a: str, b: str) -> int:
     return d[-1][-1]
 
 
-def is_mak(name: str) -> bool:
+def matches(name: str, first: str, fmax: int, last: str, lmax: int) -> bool:
     t = tokens(name)
     if len(t) != 2:
         return False
-    for f, l in (t, t[::-1]):
-        if edits(f, FIRST) <= FIRST_MAX and edits(l, LAST) <= LAST_MAX:
-            return True
-    return False
+    return any(edits(f, first) <= fmax and edits(l, last) <= lmax for f, l in (t, t[::-1]))
 
 
 def verdict(name: str) -> str:
-    if is_mak(name):
-        return "Mak, you MUST drink! 🍺"
-    return "You can drink if you want. 🍻"
+    for first, fmax, last, lmax, msg in PEOPLE:
+        if matches(name, first, fmax, last, lmax):
+            return msg
+    return DEFAULT
 
 
 if __name__ == "__main__":

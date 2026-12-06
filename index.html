@@ -7,17 +7,17 @@
 <style>
   :root {
     --bg: #f6f1e7; --card: #fffdf8; --ink: #1f1a14; --muted: #6b6155;
-    --line: #e2d8c6; --accent: #b4561f; --must: #b4231f; --ok: #2f6b3a;
+    --line: #e2d8c6; --accent: #b4561f; --must: #b4231f; --ok: #2f6b3a; --no: #2a5d9f;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #16130f; --card: #1f1b16; --ink: #f2ebdf; --muted: #a59a8a;
-      --line: #3a332a; --accent: #e08a4f; --must: #ff6b5e; --ok: #7fcf8c;
+      --line: #3a332a; --accent: #e08a4f; --must: #ff6b5e; --ok: #7fcf8c; --no: #7fb0ff;
     }
   }
   :root[data-theme="dark"] {
     --bg: #16130f; --card: #1f1b16; --ink: #f2ebdf; --muted: #a59a8a;
-    --line: #3a332a; --accent: #e08a4f; --must: #ff6b5e; --ok: #7fcf8c;
+    --line: #3a332a; --accent: #e08a4f; --must: #ff6b5e; --ok: #7fcf8c; --no: #7fb0ff;
   }
   * { box-sizing: border-box; }
   body {
@@ -47,6 +47,7 @@
   .msg { margin-top: 10px; font-size: 1.25rem; font-weight: 700; }
   .must .msg { color: var(--must); font-size: 1.5rem; text-transform: uppercase; }
   .can .msg { color: var(--ok); }
+  .no .msg { color: var(--no); font-size: 1.4rem; }
   .must .emoji { animation: shake .5s ease-in-out 2; }
   @keyframes shake {
     0%,100% { transform: rotate(0) } 25% { transform: rotate(-14deg) } 75% { transform: rotate(14deg) }
@@ -57,7 +58,7 @@
 <body>
 <main>
   <h1>Who drinks?</h1>
-  <p class="sub">Everyone can drink. One person has no choice.</p>
+  <p class="sub">Everyone can drink. One person has to. One person can't.</p>
   <form id="f" autocomplete="off">
     <input id="name" placeholder="Your full name" aria-label="Your full name" required>
     <button type="submit">Check</button>
@@ -65,9 +66,12 @@
   <div id="result" aria-live="polite"></div>
 </main>
 <script>
-  // Same rules as drink.py: first name within 1 edit of "mak",
-  // surname within 1 edit of "drinjakovic", any order, accents/case ignored.
-  const FIRST = "mak", LAST = "drinjakovic", FIRST_MAX = 1, LAST_MAX = 1;
+  // Same rules as drink.py: any order, accents/case ignored, per-part typo limits.
+  const PEOPLE = [
+    { first: "mak", fmax: 1, last: "drinjakovic", lmax: 1, cls: "must", emoji: "🍺", msg: "Mak, you MUST drink!" },
+    { first: "harun", fmax: 1, last: "sudic", lmax: 0, cls: "no", emoji: "🧃", msg: "Harun, you can't drink, halal boy!" },
+  ];
+  const DEFAULT = { cls: "can", emoji: "🍻", msg: "You can drink if you want." };
 
   function tokens(name) {
     return name.replace(/đ/g, "dj").replace(/Đ/g, "Dj")
@@ -89,25 +93,23 @@
     return d[a.length][b.length];
   }
 
-  function isMak(name) {
+  function who(name) {
     const t = tokens(name);
-    if (t.length !== 2) return false;
-    return [t, [t[1], t[0]]].some(([f, l]) =>
-      edits(f, FIRST) <= FIRST_MAX && edits(l, LAST) <= LAST_MAX);
+    if (t.length !== 2) return DEFAULT;
+    return PEOPLE.find(p => [t, [t[1], t[0]]].some(([f, l]) =>
+      edits(f, p.first) <= p.fmax && edits(l, p.last) <= p.lmax)) || DEFAULT;
   }
 
   const out = document.getElementById("result");
   document.getElementById("f").addEventListener("submit", (e) => {
     e.preventDefault();
     const name = document.getElementById("name").value;
-    const mak = isMak(name);
+    const r = who(name);
     out.innerHTML = "";
     const box = document.createElement("div");
-    box.className = mak ? "must" : "can";
-    box.innerHTML = `<div class="emoji">${mak ? "🍺" : "🍻"}</div><div class="msg"></div>`;
-    box.querySelector(".msg").textContent = mak
-      ? "Mak, you MUST drink!"
-      : "You can drink if you want.";
+    box.className = r.cls;
+    box.innerHTML = `<div class="emoji">${r.emoji}</div><div class="msg"></div>`;
+    box.querySelector(".msg").textContent = r.msg;
     out.appendChild(box);
   });
 </script>
