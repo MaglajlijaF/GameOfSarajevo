@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { G } from './services';
-import { COLORS, keyLabel, panel, setText, text } from './ui/ui';
+import { COLORS, actionLabel, panel, setText, text } from './ui/ui';
 import { TUTORIAL_DUMMIES, TUTORIAL_GATES, TUTORIAL_INFO_CARDS, TUTORIAL_PASS, TUTORIAL_STEPS, type TutorialStep } from '../core/tutorial';
 import { audio } from '../audio/audio';
 import type { Controls } from './controls';
@@ -52,7 +52,7 @@ export class Tutorial {
 
   get current(): TutorialStep { return TUTORIAL_STEPS[this.step]; }
 
-  private key(a: Action): string { return keyLabel(G.save.settings.keybinds[a], G.t); }
+  private key(a: Action): string { return actionLabel(a, G.save.settings.keybinds, G.t); }
 
   private show() {
     const st = this.current;

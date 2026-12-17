@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLORS, keyLabel, panel, setText, text } from './ui/ui';
+import { COLORS, actionLabel, panel, setText, text } from './ui/ui';
 import { G } from './services';
 
 /** Screen-space HUD for a stage run. Pure view: StageScene pushes values in. */
@@ -94,7 +94,7 @@ export class Hud {
     this.superBox.setVisible(true);
     this.superIcon.setTexture(`icon_${weaponId}`);
     setText(this.superName, name);
-    setText(this.superKey, keyLabel(G.save.settings.keybinds.super, G.t));
+    setText(this.superKey, actionLabel('super', G.save.settings.keybinds, G.t));
   }
 
   setWave(label: string, enemies: string): void { setText(this.waveText, label); setText(this.enemiesText, enemies); }

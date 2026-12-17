@@ -1,3 +1,5 @@
+import { isTouch } from '../platform/touch';
+import { bindsForAimMode } from '../core/input';
 import { buildGameData, saveContextFrom } from '../core/data';
 import { I18n } from '../core/i18n';
 import { createDefaultSave, parseSave, serializeSave, type SaveData } from '../core/save';
@@ -20,6 +22,10 @@ export const G = {
 
   async load(): Promise<void> {
     G.save = parseSave(await platform.readSave(), ctx);
+    // Phones have no mouse to aim with: attacks go where the hero faces.
+    if (isTouch() && G.save.settings.aimMode !== 'keyboard') {
+      G.save = { ...G.save, settings: { ...G.save.settings, aimMode: 'keyboard', keybinds: bindsForAimMode(G.save.settings.keybinds, 'keyboard') } };
+    }
     G.applySettings();
     // Write back immediately so a repaired/validated save replaces a bad file.
     await G.persist();

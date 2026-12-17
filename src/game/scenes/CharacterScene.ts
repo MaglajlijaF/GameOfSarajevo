@@ -1,3 +1,4 @@
+import { isTouch } from '../../platform/touch';
 import Phaser from 'phaser';
 import { G } from '../services';
 import { Button, COLORS, panel, setText, text } from '../ui/ui';
@@ -105,6 +106,13 @@ export class CharacterScene extends Phaser.Scene {
   }
 
   private startTyping() {
+    if (isTouch()) {
+      // No physical keyboard: use the system text box (may be blocked in some embeds).
+      let v: string | null = null;
+      try { v = window.prompt(G.t('creator.name'), this.draft.name); } catch { v = null; }
+      if (v !== null) { this.draft = { ...this.draft, name: sanitizeName(v.toUpperCase()).slice(0, NAME_MAX).trim() }; audio.play('type'); this.refresh(); }
+      return;
+    }
     if (this.typing) { this.stopTyping(); return; }
     this.typing = true;
     nav(this).enabled = false;

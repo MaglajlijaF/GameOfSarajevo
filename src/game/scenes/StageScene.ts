@@ -1,3 +1,4 @@
+import { showTouch } from '../../platform/touch';
 import Phaser from 'phaser';
 import { G, type RunSummary } from '../services';
 import { buildLevel, CELL, type Cell, type LevelPlan, type Section, LEVEL_H } from '../../core/level';
@@ -177,7 +178,10 @@ export class StageScene extends Phaser.Scene implements World, CombatHost, Super
       this.supers.destroy();
       this.vents.destroy();
     });
-    this.events.on(Phaser.Scenes.Events.RESUME, () => { this.controls.flush(); this.inLevelUp = false; });
+    this.events.on(Phaser.Scenes.Events.RESUME, () => { this.controls.flush(); this.inLevelUp = false; showTouch(true); });
+    this.events.on(Phaser.Scenes.Events.PAUSE, () => showTouch(false));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => showTouch(false));
+    showTouch(true);
   }
 
   private onBlur() { if (!this.ended && this.scene.isActive()) this.openPause(); }

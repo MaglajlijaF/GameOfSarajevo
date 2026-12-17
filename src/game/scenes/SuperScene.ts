@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { G } from '../services';
-import { Button, COLORS, keyLabel, panel, text } from '../ui/ui';
+import { Button, COLORS, actionLabel, panel, text } from '../ui/ui';
 import { nav } from '../ui/nav';
 import { audio } from '../../audio/audio';
 import { hexToInt } from '../../art/palette';
@@ -25,7 +25,7 @@ export class SuperScene extends Phaser.Scene {
     this.add.rectangle(0, 0, 640, 360, 0x0b0b14, 0.8).setOrigin(0);
     const title = text(this, 320, 16, G.t('super.title'), { scale: 3, origin: [0.5, 0], color: COLORS.gold });
     this.tweens.add({ targets: title, scale: 1.06, duration: 500, yoyo: true, repeat: -1 });
-    text(this, 320, 44, G.t('super.subtitle', { key: keyLabel(G.save.settings.keybinds.super, G.t) }), { origin: [0.5, 0], color: COLORS.dim, maxWidth: 560 });
+    text(this, 320, 44, G.t('super.subtitle', { key: actionLabel('super', G.save.settings.keybinds, G.t) }), { origin: [0.5, 0], color: COLORS.dim, maxWidth: 560 });
     const cw = 180, ch = 196;
     d.offers.forEach((id, i) => {
       const x = 320 + (i - 1) * (cw + 14) - cw / 2, y = 66;

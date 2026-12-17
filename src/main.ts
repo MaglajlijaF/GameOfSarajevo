@@ -1,3 +1,5 @@
+import { initTouch } from './platform/touch';
+import { audio } from './audio/audio';
 import Phaser from 'phaser';
 import { BootScene } from './game/scenes/BootScene';
 import { MenuScene } from './game/scenes/MenuScene';
@@ -31,3 +33,4 @@ const game = new Phaser.Game({
 });
 
 (window as unknown as { __game: Phaser.Game }).__game = game;
+initTouch(() => audio.unlock());

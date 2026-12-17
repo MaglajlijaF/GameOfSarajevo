@@ -1,3 +1,5 @@
+import type { Action, Keybinds } from '../../core/input';
+import { isTouch, touchLabel } from '../../platform/touch';
 import Phaser from 'phaser';
 import { normalizeText } from '../../art/font';
 import { audio } from '../../audio/audio';
@@ -86,6 +88,11 @@ export class Button extends Phaser.GameObjects.Container {
     g.fillStyle(0x000000, 0.3).fillRect(-w / 2, h / 2 - 2, w, 2);
     this.label.setAlpha(this.disabled ? 0.5 : 1);
   }
+}
+
+/** What to call an action in prompts: the touch button on phones, else its key. */
+export function actionLabel(a: Action, binds: Keybinds, t: (k: string) => string): string {
+  return isTouch() ? touchLabel(a) : keyLabel(binds[a], t);
 }
 
 export function keyLabel(key: string, t: (k: string) => string): string {

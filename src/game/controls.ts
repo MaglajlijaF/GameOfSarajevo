@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { ACTIONS, type Action, type Keybinds } from '../core/input';
+import { isTouch, touchDown } from '../platform/touch';
 
 /** Polls rebindable actions each frame (keyboard keys or mouse buttons). */
 export class Controls {
@@ -23,7 +24,9 @@ export class Controls {
     const p = this.scene.input.activePointer;
     for (const a of ACTIONS) {
       const b = this.binds[a];
-      const isDown = b === 'MOUSE_LEFT' ? p.leftButtonDown() : b === 'MOUSE_RIGHT' ? p.rightButtonDown() : !!this.keys.get(a)?.isDown;
+      // On touch screens a tap on the canvas is not an attack; the overlay buttons are.
+      const mouse = isTouch() ? false : b === 'MOUSE_LEFT' ? p.leftButtonDown() : b === 'MOUSE_RIGHT' && p.rightButtonDown();
+      const isDown = touchDown.has(a) || (b.startsWith('MOUSE_') ? mouse : !!this.keys.get(a)?.isDown);
       if (isDown) this.down.add(a);
     }
   }
